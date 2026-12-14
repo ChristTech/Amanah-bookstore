@@ -3,6 +3,7 @@
   "framework": "nextjs",
   "installCommand": "npm install",
   "buildCommand": "npm run build:vercel",
+  "outputDirectory": ".next",
   "headers": [
     {
       "source": "/optimized/(.*)",
