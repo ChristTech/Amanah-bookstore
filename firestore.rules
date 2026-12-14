@@ -1,0 +1,417 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // === Global Hardened Primitives ===
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailKey(emailKey) {
+      return emailKey is string
+        && emailKey.size() >= 3
+        && emailKey.size() <= 200
+        && emailKey.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isSafeUrl(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (
+          val.size() == 0
+          || val.matches('^/[^/].*$')
+          || val.matches('^https://.*$')
+          || val.matches('^http://.*$')
+        );
+    }
+
+    function isRequiredSafeUrl(val, maxLen) {
+      return val is string
+        && val.size() >= 1
+        && val.size() <= maxLen
+        && (
+          val.matches('^/[^/].*$')
+          || val.matches('^https://.*$')
+          || val.matches('^http://.*$')
+        );
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email.lower() == 'adebisivictor39@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        || (
+          request.auth.token.email is string
+          && exists(/databases/$(database)/documents/adminInvites/$(request.auth.token.email.lower()))
+        )
+      );
+    }
+
+    // === Entity Validation Blueprints (Anti-Update-Gap) ===
+    function isValidBook(data, bookId) {
+      return data.keys().hasAll([
+          'id', 'title', 'subtitle', 'volume', 'category', 'date',
+          'image', 'mockupImage', 'wideBannerImage', 'description',
+          'excerpt', 'pdf', 'amazonUrl', 'paystackUrl', 'selarUrl',
+          'comingSoon', 'published', 'priceNgn', 'priceUsd',
+          'discountPercent', 'discountLabel', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'subtitle', 'volume', 'category', 'date',
+          'image', 'mockupImage', 'wideBannerImage', 'description',
+          'excerpt', 'pdf', 'amazonUrl', 'paystackUrl', 'selarUrl',
+          'comingSoon', 'published', 'priceNgn', 'priceUsd',
+          'discountPercent', 'discountLabel', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == bookId && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.subtitle is string && data.subtitle.size() <= 120
+        && data.volume is string && data.volume.size() >= 1 && data.volume.size() <= 80
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.date is string && data.date.size() <= 40
+        && isRequiredSafeUrl(data.image, 500)
+        && isSafeUrl(data.mockupImage, 500)
+        && isSafeUrl(data.wideBannerImage, 500)
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 6000
+        && data.excerpt is string && data.excerpt.size() <= 4000
+        && isSafeUrl(data.pdf, 500)
+        && isSafeUrl(data.amazonUrl, 1000)
+        && isSafeUrl(data.paystackUrl, 1000)
+        && isSafeUrl(data.selarUrl, 1000)
+        && data.comingSoon is bool
+        && data.published is bool
+        && data.priceNgn is number && data.priceNgn >= 0 && data.priceNgn <= 10000000
+        && data.priceUsd is number && data.priceUsd >= 0 && data.priceUsd <= 10000
+        && data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 95
+        && data.discountLabel is string && data.discountLabel.size() <= 60
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPodcastEpisode(data, episodeId) {
+      return data.keys().hasAll([
+          'id', 'label', 'title', 'summary', 'status', 'image',
+          'audioUrl', 'duration', 'published', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'label', 'title', 'summary', 'status', 'image',
+          'audioUrl', 'duration', 'published', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == episodeId && isValidId(data.id)
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 40
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 2000
+        && data.status is string && data.status in ['Published', 'Coming soon', 'In planning']
+        && isRequiredSafeUrl(data.image, 500)
+        && isSafeUrl(data.audioUrl, 1000)
+        && data.duration is string && data.duration.size() <= 30
+        && data.published is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBlogPost(data, postId) {
+      return data.keys().hasAll([
+          'id', 'title', 'category', 'date', 'excerpt', 'content',
+          'image', 'readTime', 'externalUrl', 'published', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'category', 'date', 'excerpt', 'content',
+          'image', 'readTime', 'externalUrl', 'published', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == postId && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.date is string && data.date.size() <= 40
+        && data.excerpt is string && data.excerpt.size() >= 1 && data.excerpt.size() <= 500
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 15000
+        && isRequiredSafeUrl(data.image, 500)
+        && data.readTime is string && data.readTime.size() <= 30
+        && isSafeUrl(data.externalUrl, 1000)
+        && data.published is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDiscountCode(data, discountId) {
+      return data.keys().hasAll([
+          'id', 'code', 'title', 'type', 'value', 'appliesTo',
+          'active', 'expiresAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'code', 'title', 'type', 'value', 'appliesTo',
+          'active', 'expiresAt', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == discountId && data.id.size() <= 64 && isValidId(data.id)
+        && data.code is string && data.code.size() >= 2 && data.code.size() <= 32 && data.code.matches('^[A-Z0-9_\\-]+$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.type is string && data.type in ['percent', 'fixed_ngn']
+        && data.value is number
+        && (
+          (data.type == 'percent' && data.value >= 1 && data.value <= 95)
+          || (data.type == 'fixed_ngn' && data.value >= 1 && data.value <= 1000000)
+        )
+        && data.appliesTo is string && isValidId(data.appliesTo)
+        && data.active is bool
+        && data.expiresAt is string && data.expiresAt.size() <= 30
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll([
+          'defaultPriceNgn', 'defaultPriceUsd', 'ngnPerUsdRate',
+          'globalDiscountPercent', 'globalDiscountLabel',
+          'announcementText', 'announcementActive', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'defaultPriceNgn', 'defaultPriceUsd', 'ngnPerUsdRate',
+          'globalDiscountPercent', 'globalDiscountLabel',
+          'announcementText', 'announcementActive', 'updatedAt'
+        ])
+        && data.defaultPriceNgn is number && data.defaultPriceNgn >= 0 && data.defaultPriceNgn <= 10000000
+        && data.defaultPriceUsd is number && data.defaultPriceUsd >= 0 && data.defaultPriceUsd <= 10000
+        && data.ngnPerUsdRate is number && data.ngnPerUsdRate >= 1 && data.ngnPerUsdRate <= 100000
+        && data.globalDiscountPercent is number && data.globalDiscountPercent >= 0 && data.globalDiscountPercent <= 95
+        && data.globalDiscountLabel is string && data.globalDiscountLabel.size() <= 80
+        && data.announcementText is string && data.announcementText.size() <= 220
+        && data.announcementActive is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['name', 'email', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'email', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 3000
+        && data.status is string && data.status in ['new', 'read', 'replied']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'addedBy', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128 && data.addedBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminInvite(data, adminEmail) {
+      return data.keys().hasAll(['email', 'name', 'role', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'name', 'role', 'addedBy', 'createdAt'])
+        && data.email is string && data.email == adminEmail && isValidEmailKey(data.email)
+        && data.name is string && data.name.size() <= 100
+        && data.role is string && data.role in ['Author', 'Editor', 'Admin']
+        && data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128 && data.addedBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    // === Collection: books ===
+    match /books/{bookId} {
+      allow get: if isValidId(bookId) && (resource == null || existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(bookId)
+        && isValidBook(incoming(), bookId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(bookId)
+        && isValidBook(incoming(), bookId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'volume', 'category', 'date',
+          'image', 'mockupImage', 'wideBannerImage', 'description',
+          'excerpt', 'pdf', 'amazonUrl', 'paystackUrl', 'selarUrl',
+          'comingSoon', 'published', 'priceNgn', 'priceUsd',
+          'discountPercent', 'discountLabel', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(bookId) && isAdmin();
+    }
+
+    // === Collection: podcasts ===
+    match /podcasts/{episodeId} {
+      allow get: if isValidId(episodeId) && (resource == null || existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(episodeId)
+        && isValidPodcastEpisode(incoming(), episodeId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(episodeId)
+        && isValidPodcastEpisode(incoming(), episodeId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'label', 'title', 'summary', 'status', 'image',
+          'audioUrl', 'duration', 'published', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(episodeId) && isAdmin();
+    }
+
+    // === Collection: blogPosts ===
+    match /blogPosts/{postId} {
+      allow get: if isValidId(postId) && (resource == null || existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(postId)
+        && isValidBlogPost(incoming(), postId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(postId)
+        && isValidBlogPost(incoming(), postId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'date', 'excerpt', 'content',
+          'image', 'readTime', 'externalUrl', 'published', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(postId) && isAdmin();
+    }
+
+    // === Collection: discounts ===
+    match /discounts/{discountId} {
+      allow get: if isValidId(discountId) && (resource == null || existing().active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(discountId)
+        && isValidDiscountCode(incoming(), discountId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(discountId)
+        && isValidDiscountCode(incoming(), discountId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'title', 'type', 'value', 'appliesTo',
+          'active', 'expiresAt', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(discountId) && isAdmin();
+    }
+
+    // === Collection: settings ===
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'store' || isAdmin());
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'store'
+        && isValidStoreSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'store'
+        && isValidStoreSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'defaultPriceNgn', 'defaultPriceUsd', 'ngnPerUsdRate',
+          'globalDiscountPercent', 'globalDiscountLabel',
+          'announcementText', 'announcementActive', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // === Collection: inquiries (Strict PII Isolation) ===
+    match /inquiries/{inquiryId} {
+      allow get: if isVerifiedUser() && isValidId(inquiryId) && isAdmin();
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(inquiryId) && isAdmin();
+    }
+
+    // === Collection: admins ===
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(adminUid) && isAdmin();
+    }
+
+    // === Collection: adminInvites (Email-keyed Studio Access) ===
+    match /adminInvites/{adminEmail} {
+      allow get: if isVerifiedUser()
+        && isValidEmailKey(adminEmail)
+        && (
+          (request.auth.token.email is string && request.auth.token.email.lower() == adminEmail)
+          || isAdmin()
+        );
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidEmailKey(adminEmail)
+        && isValidAdminInvite(incoming(), adminEmail)
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidEmailKey(adminEmail) && isAdmin();
+    }
+  }
+}

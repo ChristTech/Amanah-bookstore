@@ -1,0 +1,618 @@
+{
+  "entities": {
+    "Book": {
+      "title": "Book",
+      "description": "A published or upcoming book in the Amanah Saais catalogue with per-book pricing, discounts, excerpts, and storefront links.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "URL-safe unique book slug matching the Firestore document ID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Book title."
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Book subtitle or edition label."
+        },
+        "volume": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Series volume label (e.g., Book One)."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Book category (e.g., Novel, Ebook, Poetry)."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Display publication date."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Cover artwork path or HTTPS URL."
+        },
+        "mockupImage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional promotional mockup image URL."
+        },
+        "wideBannerImage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional wide banner artwork URL."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6000,
+          "description": "Full book synopsis supporting paragraph breaks."
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000,
+          "description": "Opening sample excerpt text."
+        },
+        "pdf": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional sample PDF link."
+        },
+        "amazonUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Amazon storefront checkout link."
+        },
+        "paystackUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Paystack checkout link."
+        },
+        "selarUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Selar checkout link."
+        },
+        "comingSoon": {
+          "type": "boolean",
+          "description": "Whether the book is upcoming / preorder only."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the book is visible on the public storefront."
+        },
+        "priceNgn": {
+          "type": "number",
+          "description": "Base price in Nigerian Naira (0 to 10000000)."
+        },
+        "priceUsd": {
+          "type": "number",
+          "description": "Base approximate price in US Dollars (0 to 10000)."
+        },
+        "discountPercent": {
+          "type": "number",
+          "description": "Per-book percentage discount (0 to 95)."
+        },
+        "discountLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60,
+          "description": "Optional badge label for the discount (e.g., Launch Offer)."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index (0 to 9999)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "subtitle",
+        "volume",
+        "category",
+        "date",
+        "image",
+        "mockupImage",
+        "wideBannerImage",
+        "description",
+        "excerpt",
+        "pdf",
+        "amazonUrl",
+        "paystackUrl",
+        "selarUrl",
+        "comingSoon",
+        "published",
+        "priceNgn",
+        "priceUsd",
+        "discountPercent",
+        "discountLabel",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PodcastEpisode": {
+      "title": "PodcastEpisode",
+      "description": "A podcast episode entry shown on the open-book Podcast anthology page.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique episode slug matching document ID."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Episode number label (e.g., Episode 01)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Episode title."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Episode show notes or editorial description."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Published", "Coming soon", "In planning"],
+          "description": "Production release status."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Episode artwork URL or relative asset path."
+        },
+        "audioUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Direct MP3/M4A stream link or external podcast player URL."
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30,
+          "description": "Optional display duration (e.g., 18:45)."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the episode is visible on the public Podcast page."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display order index (0 to 9999)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "title",
+        "summary",
+        "status",
+        "image",
+        "audioUrl",
+        "duration",
+        "published",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiscountCode": {
+      "title": "DiscountCode",
+      "description": "Promotional discount code applicable across all books or a specific title.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique discount document ID."
+        },
+        "code": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Uppercase promo code entered by readers."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Short campaign title."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["percent", "fixed_ngn"],
+          "description": "Discount calculation type."
+        },
+        "value": {
+          "type": "number",
+          "description": "Percentage (1-95) or fixed Naira amount (1-1000000)."
+        },
+        "appliesTo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "'all' or a specific book slug ID."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the discount code is currently redeemable."
+        },
+        "expiresAt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30,
+          "description": "Optional YYYY-MM-DD expiration date."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "title",
+        "type",
+        "value",
+        "appliesTo",
+        "active",
+        "expiresAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Global bookstore pricing defaults, storewide sale settings, and announcement bar.",
+      "type": "object",
+      "properties": {
+        "defaultPriceNgn": {
+          "type": "number",
+          "description": "Default book price in NGN (0 to 10000000)."
+        },
+        "defaultPriceUsd": {
+          "type": "number",
+          "description": "Default approximate book price in USD (0 to 10000)."
+        },
+        "ngnPerUsdRate": {
+          "type": "number",
+          "description": "Conversion rate used to calculate USD equivalents (1 to 100000)."
+        },
+        "globalDiscountPercent": {
+          "type": "number",
+          "description": "Storewide percentage discount (0 to 95)."
+        },
+        "globalDiscountLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Display label for storewide discount."
+        },
+        "announcementText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 220,
+          "description": "Optional storefront banner announcement copy."
+        },
+        "announcementActive": {
+          "type": "boolean",
+          "description": "Whether the top announcement ribbon is visible."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "defaultPriceNgn",
+        "defaultPriceUsd",
+        "ngnPerUsdRate",
+        "globalDiscountPercent",
+        "globalDiscountLabel",
+        "announcementText",
+        "announcementActive",
+        "updatedAt"
+      ]
+    },
+    "ReaderInquiry": {
+      "title": "ReaderInquiry",
+      "description": "Private contact form message submitted by readers or press; readable only by admins.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Sender full name."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "format": "email",
+          "description": "Sender email address (PII)."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000,
+          "description": "Inquiry message content."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "read", "replied"],
+          "description": "Admin triage status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["name", "email", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized studio administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "format": "email",
+          "description": "Administrator Google email address."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "A literary journal or weekly thoughts article published by Amanah Saais.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "URL-safe unique blog slug matching the Firestore document ID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Blog post headline."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Category label (e.g., Reflections, Behind the Books, Poetry, Faith)."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Display publication date."
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Short summary shown on the homepage and blog archive cards."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 15000,
+          "description": "Full article text supporting paragraph breaks."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Cover image path or HTTPS URL."
+        },
+        "readTime": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30,
+          "description": "Optional reading time label (e.g., 4 min read)."
+        },
+        "externalUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Optional external link (e.g., Substack post)."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the post is visible to public readers."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display order index (0 to 9999)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "category",
+        "date",
+        "excerpt",
+        "content",
+        "image",
+        "readTime",
+        "externalUrl",
+        "published",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminInvite": {
+      "title": "AdminInvite",
+      "description": "Email-keyed Author Studio collaborator access record (document ID is normalized lowercase Google email).",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "format": "email",
+          "description": "Normalized lowercase Google email granted Author Studio access."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "description": "Optional display name for the collaborator (e.g., Amanah Saais)."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Author", "Editor", "Admin"],
+          "description": "Studio display role."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["email", "name", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Publicly readable published books; full CRUD restricted to verified Studio admins."
+    },
+    "/podcasts/{episodeId}": {
+      "schema": { "$ref": "#/entities/PodcastEpisode" },
+      "description": "Publicly readable published podcast episodes; full CRUD restricted to verified Studio admins."
+    },
+    "/blogPosts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Publicly readable published blog posts; full CRUD restricted to verified Studio admins."
+    },
+    "/discounts/{discountId}": {
+      "schema": { "$ref": "#/entities/DiscountCode" },
+      "description": "Active promotional discount codes readable for storefront validation; full CRUD restricted to verified Studio admins."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Global store pricing and announcement settings (doc 'store' is public read; admin write)."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ReaderInquiry" },
+      "description": "Contact form inbox with strict PII isolation (public validated create; admin-only read, update, delete)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Additional Studio admin UIDs managed by verified admins."
+    },
+    "/adminInvites/{adminEmail}": {
+      "schema": { "$ref": "#/entities/AdminInvite" },
+      "description": "Verified-email Studio collaborator access records managed by admins."
+    }
+  }
+}
