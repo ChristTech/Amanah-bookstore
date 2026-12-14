@@ -25,7 +25,23 @@ const manrope = Manrope({
   display: 'swap',
 });
 
+function resolveSiteUrl(): URL {
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : '') ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '') ||
+    'http://localhost:3000';
+  try {
+    return new URL(raw);
+  } catch {
+    return new URL('http://localhost:3000');
+  }
+}
+
 export const metadata: Metadata = {
+  metadataBase: resolveSiteUrl(),
   title: 'Amanah Saais | About the Author',
   description:
     'About Amanah Saais, novelist, poet, storyteller, and author of Arcane du Beltah: Island Nights.',
