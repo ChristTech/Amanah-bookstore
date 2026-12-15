@@ -241,8 +241,8 @@ service cloud.firestore {
 
     // === Collection: books ===
     match /books/{bookId} {
-      allow get: if isValidId(bookId) && (resource == null || existing().published == true || isAdmin());
-      allow list: if resource.data.published == true || isAdmin();
+      allow get: if isValidId(bookId) && (isAdmin() || resource == null || existing().published == true);
+      allow list: if isAdmin() || resource.data.published == true;
       allow create: if isVerifiedUser()
         && isValidId(bookId)
         && isValidBook(incoming(), bookId)
@@ -268,8 +268,8 @@ service cloud.firestore {
 
     // === Collection: podcasts ===
     match /podcasts/{episodeId} {
-      allow get: if isValidId(episodeId) && (resource == null || existing().published == true || isAdmin());
-      allow list: if resource.data.published == true || isAdmin();
+      allow get: if isValidId(episodeId) && (isAdmin() || resource == null || existing().published == true);
+      allow list: if isAdmin() || resource.data.published == true;
       allow create: if isVerifiedUser()
         && isValidId(episodeId)
         && isValidPodcastEpisode(incoming(), episodeId)
@@ -292,8 +292,8 @@ service cloud.firestore {
 
     // === Collection: blogPosts ===
     match /blogPosts/{postId} {
-      allow get: if isValidId(postId) && (resource == null || existing().published == true || isAdmin());
-      allow list: if resource.data.published == true || isAdmin();
+      allow get: if isValidId(postId) && (isAdmin() || resource == null || existing().published == true);
+      allow list: if isAdmin() || resource.data.published == true;
       allow create: if isVerifiedUser()
         && isValidId(postId)
         && isValidBlogPost(incoming(), postId)
@@ -316,8 +316,8 @@ service cloud.firestore {
 
     // === Collection: discounts ===
     match /discounts/{discountId} {
-      allow get: if isValidId(discountId) && (resource == null || existing().active == true || isAdmin());
-      allow list: if resource.data.active == true || isAdmin();
+      allow get: if isValidId(discountId) && (isAdmin() || resource == null || existing().active == true);
+      allow list: if isAdmin() || resource.data.active == true;
       allow create: if isVerifiedUser()
         && isValidId(discountId)
         && isValidDiscountCode(incoming(), discountId)

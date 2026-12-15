@@ -13,13 +13,9 @@ import {
   type PodcastEpisode,
   type ReaderInquiry,
 } from '@/data/catalogue';
+import { FIREBASE_PROJECT_ID, FIRESTORE_DATABASE_ID } from '@/lib/firebase';
 import {
-  fetchAdminInvites,
-  fetchAllBlogPostsAdmin,
-  fetchAllBooksAdmin,
-  fetchAllDiscountsAdmin,
-  fetchAllPodcastsAdmin,
-  fetchInquiriesAdmin,
+  fetchAdminStudioBundle,
   seedDefaultCatalogueToFirestore,
 } from '@/lib/studioRepository';
 import BooksManager from '@/components/AdminStudio/BooksManager';
@@ -32,17 +28,9 @@ import FlippingBookLoader from '@/components/FlippingBookLoader/FlippingBookLoad
 
 type StudioTab = 'books' | 'podcasts' | 'blog' | 'pricing' | 'inbox' | 'team';
 
-async function fetchAdminBundle() {
-  const [b, p, posts, d, inq, invites] = await Promise.all([
-    fetchAllBooksAdmin(),
-    fetchAllPodcastsAdmin(),
-    fetchAllBlogPostsAdmin(),
-    fetchAllDiscountsAdmin(),
-    fetchInquiriesAdmin(),
-    fetchAdminInvites(),
-  ]);
-  return { b, p, posts, d, inq, invites };
-}
+const FIRESTORE_RULES_CONSOLE_URL = `https://console.firebase.google.com/project/${encodeURIComponent(
+  FIREBASE_PROJECT_ID
+)}/firestore/databases/${encodeURIComponent(FIRESTORE_DATABASE_ID)}/security/rules`;
 
 export default function AdminStudioPage() {
   const { theme } = useTheme();
@@ -66,6 +54,8 @@ export default function AdminStudioPage() {
   const [adminInquiries, setAdminInquiries] = useState<ReaderInquiry[]>([]);
   const [adminInvites, setAdminInvites] = useState<AdminInvite[]>([]);
   const [loadingAdminData, setLoadingAdminData] = useState(false);
+  const [studioPermissionDenied, setStudioPermissionDenied] = useState(false);
+  const [studioLoadError, setStudioLoadError] = useState<string | null>(null);
   const [authError, setAuthError] = useState('');
   const [seeding, setSeeding] = useState(false);
   const [seedMessage, setSeedMessage] = useState('');
@@ -74,13 +64,19 @@ export default function AdminStudioPage() {
     if (!isAdmin) return;
     setLoadingAdminData(true);
     try {
-      const { b, p, posts, d, inq, invites } = await fetchAdminBundle();
-      setAdminBooks(b);
-      setAdminPodcasts(p);
-      setAdminBlogPosts(posts);
-      setAdminDiscounts(d);
-      setAdminInquiries(inq);
-      setAdminInvites(invites);
+      const result = await fetchAdminStudioBundle();
+      setAdminBooks(result.books);
+      setAdminPodcasts(result.podcasts);
+      setAdminBlogPosts(result.blogPosts);
+      setAdminDiscounts(result.discounts);
+      setAdminInquiries(result.inquiries);
+      setAdminInvites(result.invites);
+      setStudioPermissionDenied(result.permissionDenied);
+      setStudioLoadError(result.errorMessage);
+    } catch (err) {
+      setStudioLoadError(
+        err instanceof Error ? err.message : 'Unable to sync Author Studio data.'
+      );
     } finally {
       setLoadingAdminData(false);
     }
@@ -89,15 +85,24 @@ export default function AdminStudioPage() {
   useEffect(() => {
     if (!authReady || !isAdmin) return;
     let active = true;
-    void fetchAdminBundle().then(({ b, p, posts, d, inq, invites }) => {
-      if (!active) return;
-      setAdminBooks(b);
-      setAdminPodcasts(p);
-      setAdminBlogPosts(posts);
-      setAdminDiscounts(d);
-      setAdminInquiries(inq);
-      setAdminInvites(invites);
-    });
+    void fetchAdminStudioBundle()
+      .then((result) => {
+        if (!active) return;
+        setAdminBooks(result.books);
+        setAdminPodcasts(result.podcasts);
+        setAdminBlogPosts(result.blogPosts);
+        setAdminDiscounts(result.discounts);
+        setAdminInquiries(result.inquiries);
+        setAdminInvites(result.invites);
+        setStudioPermissionDenied(result.permissionDenied);
+        setStudioLoadError(result.errorMessage);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setStudioLoadError(
+          err instanceof Error ? err.message : 'Unable to sync Author Studio data.'
+        );
+      });
     return () => {
       active = false;
     };
@@ -244,8 +249,50 @@ export default function AdminStudioPage() {
                 </div>
               </div>
 
+              {/* Firestore Rules Permission Banner when external Firebase project rules aren't published yet */}
+              {studioPermissionDenied && (
+                <div className="as-studio-seed-banner" role="alert">
+                  <div>
+                    <span className="as-eyebrow">Firebase Rules Required</span>
+                    <h3>Publish firestore.rules to your {FIREBASE_PROJECT_ID} database</h3>
+                    <p>
+                      You are signed in as <strong>{user.email}</strong>, and Firestore is online,
+                      but database <code>{FIRESTORE_DATABASE_ID}</code> is denying reads/writes
+                      until the project’s <code>firestore.rules</code> are published in the
+                      Firebase Console.
+                    </p>
+                  </div>
+                  <div className="as-studio-topbar-actions">
+                    <a
+                      href={FIRESTORE_RULES_CONSOLE_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="as-btn as-btn-gold as-btn-sm"
+                    >
+                      Open Firebase Rules ↗
+                    </a>
+                    <button
+                      type="button"
+                      className="as-btn as-btn-outline as-btn-sm"
+                      disabled={loadingAdminData}
+                      onClick={() => void handleChanged()}
+                    >
+                      {loadingAdminData ? 'Checking…' : 'Retry Sync'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {!studioPermissionDenied && studioLoadError && (
+                <p className="as-form-feedback as-form-feedback-error" role="alert">
+                  {studioLoadError}
+                </p>
+              )}
+
               {/* One-click initial import banner when Firestore collections are empty */}
               {!loadingAdminData &&
+                !studioPermissionDenied &&
+                !studioLoadError &&
                 (adminBooks.length === 0 ||
                   adminPodcasts.length === 0 ||
                   adminBlogPosts.length === 0) && (

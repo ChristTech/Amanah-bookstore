@@ -346,6 +346,109 @@ export async function fetchAdminInvites(): Promise<AdminInvite[]> {
   }
 }
 
+export function isFirestorePermissionError(error: unknown): boolean {
+  const rawCode =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? (error as { code?: unknown }).code
+      : undefined;
+  const code = typeof rawCode === 'string' ? rawCode.toLowerCase() : '';
+  const message =
+    error instanceof Error
+      ? error.message.toLowerCase()
+      : typeof error === 'string'
+        ? error.toLowerCase()
+        : '';
+
+  return (
+    code.includes('permission-denied') ||
+    message.includes('missing or insufficient permissions') ||
+    message.includes('permission-denied')
+  );
+}
+
+export interface AdminStudioBundleResult {
+  books: Book[];
+  podcasts: PodcastEpisode[];
+  blogPosts: BlogPost[];
+  discounts: DiscountCode[];
+  inquiries: ReaderInquiry[];
+  invites: AdminInvite[];
+  permissionDenied: boolean;
+  errorMessage: string | null;
+}
+
+/**
+ * Loads all Author Studio collections with a single upfront access check so that
+ * when an external Firebase project's Firestore rules have not been published yet,
+ * the UI shows clear setup guidance instead of firing six concurrent errors.
+ */
+export async function fetchAdminStudioBundle(): Promise<AdminStudioBundleResult> {
+  const empty: AdminStudioBundleResult = {
+    books: [],
+    podcasts: [],
+    blogPosts: [],
+    discounts: [],
+    inquiries: [],
+    invites: [],
+    permissionDenied: false,
+    errorMessage: null,
+  };
+
+  try {
+    const booksSnap = await getDocs(query(collection(db, 'books'), limit(100)));
+    const books = booksSnap.docs
+      .map((d) => mapDocToBook(d.id, d.data() as Record<string, unknown>))
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+
+    const [podcastsSnap, postsSnap, discountsSnap, inquiriesSnap, invitesSnap] =
+      await Promise.all([
+        getDocs(query(collection(db, 'podcasts'), limit(100))),
+        getDocs(query(collection(db, 'blogPosts'), limit(100))),
+        getDocs(query(collection(db, 'discounts'), limit(100))),
+        getDocs(query(collection(db, 'inquiries'), limit(100))),
+        getDocs(query(collection(db, 'adminInvites'), limit(50))),
+      ]);
+
+    return {
+      books,
+      podcasts: podcastsSnap.docs
+        .map((d) => mapDocToPodcast(d.id, d.data() as Record<string, unknown>))
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)),
+      blogPosts: postsSnap.docs
+        .map((d) => mapDocToBlogPost(d.id, d.data() as Record<string, unknown>))
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)),
+      discounts: discountsSnap.docs.map((d) =>
+        mapDocToDiscount(d.id, d.data() as Record<string, unknown>)
+      ),
+      inquiries: inquiriesSnap.docs
+        .map((d) => mapDocToInquiry(d.id, d.data() as Record<string, unknown>))
+        .sort((a, b) => (b.createdAtMs ?? 0) - (a.createdAtMs ?? 0)),
+      invites: invitesSnap.docs
+        .map((d) => mapDocToAdminInvite(d.id, d.data() as Record<string, unknown>))
+        .sort((a, b) => (b.createdAtMs ?? 0) - (a.createdAtMs ?? 0)),
+      permissionDenied: false,
+      errorMessage: null,
+    };
+  } catch (error) {
+    if (isFirestorePermissionError(error)) {
+      return {
+        ...empty,
+        permissionDenied: true,
+        errorMessage:
+          'Firestore denied access to Author Studio collections. Publish the project’s firestore.rules to your Firebase database to unlock Author Studio.',
+      };
+    }
+
+    return {
+      ...empty,
+      errorMessage:
+        error instanceof Error
+          ? error.message
+          : 'Unable to load Author Studio data from Firestore right now.',
+    };
+  }
+}
+
 // === Admin Studio Writes ===
 
 export interface BookWriteInput {

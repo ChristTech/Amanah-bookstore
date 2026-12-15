@@ -12,6 +12,13 @@ import {
 
 export const PRIMARY_ADMIN_EMAIL = 'adebisivictor39@gmail.com';
 
+export const FIREBASE_PROJECT_ID =
+  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'amanah-saais';
+
+export const FIRESTORE_DATABASE_ID =
+  process.env.NEXT_PUBLIC_FIREBASE_DATABASE_ID?.trim() ||
+  'ai-studio-amanahsaais-e1c63808-d164-44e0-9712-2d45a737dd1a';
+
 const firebaseConfig = {
   apiKey:
     process.env.NEXT_PUBLIC_FIREBASE_API_KEY ||
@@ -19,7 +26,7 @@ const firebaseConfig = {
   authDomain:
     process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ||
     'amanah-saais.firebaseapp.com',
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'amanah-saais',
+  projectId: FIREBASE_PROJECT_ID,
   storageBucket:
     process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ||
     'amanah-saais.firebasestorage.app',
@@ -30,9 +37,7 @@ const firebaseConfig = {
     '1:679810415541:web:6a6523018ecbe86fcf37fc',
 };
 
-const firestoreDatabaseId =
-  process.env.NEXT_PUBLIC_FIREBASE_DATABASE_ID?.trim() ||
-  'ai-studio-amanahsaais-e1c63808-d164-44e0-9712-2d45a737dd1a';
+const firestoreDatabaseId = FIRESTORE_DATABASE_ID;
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
