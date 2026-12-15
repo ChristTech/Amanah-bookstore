@@ -192,6 +192,26 @@ function mapDocToAdminInvite(id: string, data: Record<string, unknown>): AdminIn
 
 // === Public Storefront Reads ===
 
+function isPublicFallbackError(error: unknown): boolean {
+  const rawCode =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? (error as { code?: unknown }).code
+      : undefined;
+  const code = typeof rawCode === 'string' ? rawCode.toLowerCase() : '';
+  const message =
+    error instanceof Error ? error.message.toLowerCase() : typeof error === 'string' ? error.toLowerCase() : '';
+
+  return (
+    code.includes('unavailable') ||
+    code.includes('failed-precondition') ||
+    code.includes('not-found') ||
+    code.includes('permission-denied') ||
+    message.includes('client is offline') ||
+    message.includes('could not reach cloud firestore') ||
+    message.includes('database')
+  );
+}
+
 export async function fetchPublicBooks(): Promise<Book[]> {
   try {
     const q = query(collection(db, 'books'), where('published', '==', true), limit(50));
@@ -200,6 +220,7 @@ export async function fetchPublicBooks(): Promise<Book[]> {
       .map((d) => mapDocToBook(d.id, d.data() as Record<string, unknown>))
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   } catch (error) {
+    if (isPublicFallbackError(error)) return [];
     handleFirestoreError(error, OperationType.LIST, 'books');
   }
 }
@@ -212,6 +233,7 @@ export async function fetchPublicPodcasts(): Promise<PodcastEpisode[]> {
       .map((d) => mapDocToPodcast(d.id, d.data() as Record<string, unknown>))
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   } catch (error) {
+    if (isPublicFallbackError(error)) return [];
     handleFirestoreError(error, OperationType.LIST, 'podcasts');
   }
 }
@@ -224,6 +246,7 @@ export async function fetchPublicBlogPosts(): Promise<BlogPost[]> {
       .map((d) => mapDocToBlogPost(d.id, d.data() as Record<string, unknown>))
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   } catch (error) {
+    if (isPublicFallbackError(error)) return [];
     handleFirestoreError(error, OperationType.LIST, 'blogPosts');
   }
 }
@@ -234,6 +257,7 @@ export async function fetchActiveDiscounts(): Promise<DiscountCode[]> {
     const snap = await getDocs(q);
     return snap.docs.map((d) => mapDocToDiscount(d.id, d.data() as Record<string, unknown>));
   } catch (error) {
+    if (isPublicFallbackError(error)) return [];
     handleFirestoreError(error, OperationType.LIST, 'discounts');
   }
 }
@@ -244,6 +268,7 @@ export async function fetchStoreSettings(): Promise<StoreSettings | null> {
     if (!snap.exists()) return null;
     return mapDocToSettings(snap.data() as Record<string, unknown>);
   } catch (error) {
+    if (isPublicFallbackError(error)) return null;
     handleFirestoreError(error, OperationType.GET, 'settings/store');
   }
 }

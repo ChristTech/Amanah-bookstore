@@ -378,7 +378,7 @@ export default function PricingDiscountsManager({
               onChange={(e) =>
                 updateSettingsForm((p) => ({ ...p, announcementText: e.target.value }))
               }
-              placeholder="e.g. Use code BELTAH20 for 20% off Arcane du Beltah this week"
+              placeholder="e.g. Use code READ20 for 20% off all books this week"
               className="as-input"
             />
           </div>

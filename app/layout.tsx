@@ -42,18 +42,18 @@ function resolveSiteUrl(): URL {
 
 export const metadata: Metadata = {
   metadataBase: resolveSiteUrl(),
-  title: 'Amanah Saais | About the Author',
+  title: 'Amanah Saais | Official Bookstore',
   description:
-    'About Amanah Saais, novelist, poet, storyteller, and author of Arcane du Beltah: Island Nights.',
+    'Official bookstore of Amanah Saais — novels, poetry, and stories filled with joy, depth, warmth, and honest reflections of faith and everyday life.',
   icons: {
     icon: '/optimized/favicon-64.png',
     shortcut: '/optimized/favicon-64.png',
     apple: '/optimized/favicon-64.png',
   },
   openGraph: {
-    title: 'Amanah Saais | About the Author',
+    title: 'Amanah Saais | Official Bookstore',
     description:
-      'Meet the author of Arcane du Beltah: Island Nights, a debut fantasy novel where mystery, destiny, and courage collide.',
+      'Explore novels, upcoming ebooks, essays, and audio notes from novelist, writer, and poet Amanah Saais.',
     images: ['/optimized/book-one.webp'],
   },
 };

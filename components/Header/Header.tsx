@@ -7,6 +7,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useCatalogue } from '@/context/CatalogueContext';
 import { BRAND_ASSETS } from '@/data/catalogue';
 import ThemeToggle from '@/components/ThemeToggle/ThemeToggle';
+import SocialIconLinks from '@/components/SocialIcons/SocialIcons';
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -99,54 +100,8 @@ export default function Header() {
           {/* Zone 3: Social Mini Links + Theme Toggle + Mobile Menu */}
           <div className="as-header-actions">
             <div className="as-header-socials" aria-label="Social links">
-              <span className="as-header-socials-label">Social Links:</span>
               <div className="as-header-socials-list">
-                <a
-                  href={BRAND_ASSETS.instagramUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Amanah Saais on Instagram"
-                  title="Instagram"
-                >
-                  IG
-                </a>
-                <a
-                  href={BRAND_ASSETS.tiktokUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Amanah Saais on TikTok"
-                  title="TikTok"
-                >
-                  TT
-                </a>
-                <a
-                  href={BRAND_ASSETS.linkedinUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Amanah Saais on LinkedIn"
-                  title="LinkedIn"
-                >
-                  IN
-                </a>
-                <a
-                  href={`mailto:${BRAND_ASSETS.email}`}
-                  aria-label="Email Amanah Saais"
-                  title={BRAND_ASSETS.email}
-                >
-                  MAIL
-                </a>
-                <a
-                  href={BRAND_ASSETS.substackUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Amanah Saais on Substack"
-                  title="Substack"
-                  className="as-substack-mini"
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z" />
-                  </svg>
-                </a>
+                <SocialIconLinks variant="header" />
               </div>
             </div>
 
@@ -231,53 +186,14 @@ export default function Header() {
           </nav>
 
           <div className="as-mobile-drawer-foot">
-            <div className="as-mobile-socials">
-              <span>Social Links:</span>
-              <div>
-                <a
-                  href={BRAND_ASSETS.instagramUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Amanah Saais on Instagram"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  IG
-                </a>
-                <a
-                  href={BRAND_ASSETS.tiktokUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Amanah Saais on TikTok"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  TT
-                </a>
-                <a
-                  href={BRAND_ASSETS.linkedinUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Amanah Saais on LinkedIn"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  IN
-                </a>
-                <a
-                  href={`mailto:${BRAND_ASSETS.email}`}
-                  aria-label="Email Amanah Saais"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  MAIL
-                </a>
-                <a
-                  href={BRAND_ASSETS.substackUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Amanah Saais on Substack"
-                >
-                  Substack ↗
-                </a>
+            <nav className="as-mobile-socials" aria-label="Social links">
+              <div className="as-mobile-socials-icons">
+                <SocialIconLinks
+                  variant="mobile"
+                  onLinkClick={() => setMobileMenuOpen(false)}
+                />
               </div>
-            </div>
+            </nav>
           </div>
         </aside>
       </div>

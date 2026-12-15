@@ -222,7 +222,7 @@ export const authorProcess = [
   {
     step: '01',
     title: 'World',
-    text: 'Every story begins with atmosphere: islands, secrets, and the feeling that something unseen is close.',
+    text: 'Every story begins with atmosphere: vivid settings, quiet mysteries, and the feeling that something unseen is close.',
   },
   {
     step: '02',
@@ -232,20 +232,20 @@ export const authorProcess = [
   {
     step: '03',
     title: 'Journey',
-    text: 'Each book opens another door into Arcane du Beltah, building a series made to linger.',
+    text: 'Each book opens another door into a new world, building a growing library made to linger.',
   },
 ];
 
 export const defaultBlogPosts: BlogPost[] = [
   {
-    id: 'behind-island-nights',
-    title: 'Behind Island Nights',
+    id: 'behind-the-stories',
+    title: 'Behind the Stories',
     category: 'Behind the Books',
     date: 'May 2025',
     excerpt:
-      'How a quiet question about second chances, friendship, and unseen grace grew into the world of Arcane du Beltah.',
+      'How quiet questions about second chances, friendship, and unseen grace grow into unforgettable story worlds.',
     content:
-      'Every story begins with a single image that refuses to leave you alone. For Arcane du Beltah: Island Nights, it began with a woman standing on the eve of a milestone birthday, wondering whether the brightest chapters of her life had already quietly passed her by.\n\nWhen I started imagining Beltah, I wanted an island that felt luminous and alive—a place where futuristic brilliance sits gently beside warm beaches, laughter, honest prayer, and friendships that hold steady even when everything else shifts.\n\nRaven and Lilian represent something I deeply treasure: the kind of loyalty that pulls you back into hope when disappointment tries to make you small. Writing their journey across Nigeria, Japan, and beyond Beltah’s hidden shield reminded me that courage rarely arrives as thunder; most days it begins with one brave yes.\n\nThank you for reading, sharing your notes, and walking through this island world with me. Book One and Book Two are only the beginning.',
+      'Every book begins with a single image that refuses to leave you alone—a character standing at a crossroads, wondering whether the brightest chapters of life have already quietly passed by.\n\nWhen I build a new story world, I want it to feel luminous and alive: a place where wonder sits gently beside laughter, honest prayer, and friendships that hold steady even when everything else shifts.\n\nAcross every novel and upcoming ebook in this bookstore, loyalty and quiet courage sit at the heart of the journey. Writing has reminded me again and again that transformation rarely arrives as thunder; most days it begins with one brave yes.\n\nThank you for reading, sharing your notes, and walking through these stories with me. There are many more books still to come.',
     image: '/optimized/island-nights-part-one-wide.webp',
     readTime: '3 min read',
     externalUrl: '',
@@ -288,7 +288,7 @@ export const journalNotes = [
   {
     label: 'Podcast',
     date: 'Coming Soon',
-    title: 'Behind Island Nights',
+    title: 'Behind the Stories',
     text: 'A quiet audio space for the ideas, worldbuilding, and emotional notes behind the books.',
     href: '/podcast',
     image: '/optimized/island-nights-part-one-wide.webp',
@@ -305,7 +305,7 @@ export const journalNotes = [
     label: 'Books',
     date: 'Available',
     title: 'Amanah Books',
-    text: 'Buy through Paystack or Amazon and begin the Arcane du Beltah series.',
+    text: 'Browse novels and upcoming ebooks available through Paystack, Selar, and Amazon.',
     href: '/books',
     image: '/optimized/book-two-mockup.webp',
   },
@@ -316,7 +316,7 @@ export const aboutServices: ServiceItem[] = [
     number: '/ 01',
     title: 'Story Worlds',
     description:
-      'Atmospheric worlds shaped by island light, hidden mystery, and the quiet pull of destiny.',
+      'Atmospheric worlds shaped by vivid settings, hidden mystery, and the quiet pull of destiny.',
   },
   {
     number: '/ 02',
@@ -348,9 +348,9 @@ export const podcastEpisodes: PodcastEpisode[] = [
   {
     id: 'ep-01',
     label: 'Episode 01',
-    title: 'Behind Island Nights',
+    title: 'Behind the Stories',
     summary:
-      'A quiet introduction to the world of Arcane du Beltah and the emotional thread behind the island.',
+      'A quiet introduction to the worlds, characters, and emotional threads woven across Amanah Saais’s books.',
     status: 'Coming soon',
     image: '/optimized/island-nights-part-one-wide.webp',
   },

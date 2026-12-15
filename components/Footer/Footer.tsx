@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useTheme } from '@/context/ThemeContext';
 import { BRAND_ASSETS } from '@/data/catalogue';
+import SocialIconLinks from '@/components/SocialIcons/SocialIcons';
 
 export default function Footer() {
   const { theme } = useTheme();
@@ -12,27 +13,27 @@ export default function Footer() {
 
   return (
     <footer className="as-footer">
-      {/* Book Colophon Marquee Ribbon with Original Phrases */}
-      <Link href="/#contact" className="as-footer-marquee" aria-label="Let’s talk books — Enter Arcane du Beltah">
+      {/* Book Colophon Marquee Ribbon */}
+      <Link href="/#contact" className="as-footer-marquee" aria-label="Let’s talk books — Explore the Amanah Saais Bookstore">
         <div className="as-marquee-track">
           <div className="as-marquee-group">
             <span>Let’s talk books <i aria-hidden="true">↗</i></span>
             <span className="as-marquee-ornament" aria-hidden="true">✦</span>
-            <span>Enter Arcane du Beltah <i aria-hidden="true">↗</i></span>
+            <span>Explore all books <i aria-hidden="true">↗</i></span>
             <span className="as-marquee-ornament" aria-hidden="true">✦</span>
             <span>Let’s talk books <i aria-hidden="true">↗</i></span>
             <span className="as-marquee-ornament" aria-hidden="true">✦</span>
-            <span>Enter Arcane du Beltah <i aria-hidden="true">↗</i></span>
+            <span>Explore all books <i aria-hidden="true">↗</i></span>
             <span className="as-marquee-ornament" aria-hidden="true">✦</span>
           </div>
           <div className="as-marquee-group" aria-hidden="true">
             <span>Let’s talk books <i>↗</i></span>
             <span className="as-marquee-ornament">✦</span>
-            <span>Enter Arcane du Beltah <i>↗</i></span>
+            <span>Explore all books <i>↗</i></span>
             <span className="as-marquee-ornament">✦</span>
             <span>Let’s talk books <i>↗</i></span>
             <span className="as-marquee-ornament">✦</span>
-            <span>Enter Arcane du Beltah <i>↗</i></span>
+            <span>Explore all books <i>↗</i></span>
             <span className="as-marquee-ornament">✦</span>
           </div>
         </div>
@@ -70,61 +71,12 @@ export default function Footer() {
 
           <div className="as-footer-cta-wrap">
             <Link href="/books" className="as-btn as-btn-outline">
-              View Book
+              Explore Books
             </Link>
           </div>
 
           <nav className="as-footer-socials" aria-label="Social links">
-            <a
-              href={BRAND_ASSETS.instagramUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="as-social-pill"
-              aria-label="Amanah Saais on Instagram"
-              title="Instagram"
-            >
-              IG
-            </a>
-            <a
-              href={BRAND_ASSETS.tiktokUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="as-social-pill"
-              aria-label="Amanah Saais on TikTok"
-              title="TikTok"
-            >
-              TT
-            </a>
-            <a
-              href={BRAND_ASSETS.linkedinUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="as-social-pill"
-              aria-label="Amanah Saais on LinkedIn"
-              title="LinkedIn"
-            >
-              IN
-            </a>
-            <a
-              href={`mailto:${BRAND_ASSETS.email}`}
-              className="as-social-pill"
-              aria-label="Email Amanah Saais"
-              title={BRAND_ASSETS.email}
-            >
-              MAIL
-            </a>
-            <a
-              href={BRAND_ASSETS.substackUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="as-social-pill"
-              aria-label="Amanah Saais on Substack"
-              title="Substack"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z" />
-              </svg>
-            </a>
+            <SocialIconLinks variant="footer" />
           </nav>
         </div>
 
@@ -136,7 +88,7 @@ export default function Footer() {
             <strong>Amanah Saais</strong>
           </div>
           <div className="as-footer-bottom-right">
-            <p>Arcane du Beltah: Island Nights</p>
+            <p>Official Bookstore</p>
             <span className="as-sep" aria-hidden="true">·</span>
             <Link href="/admin" className="as-footer-studio-link">
               Author Studio

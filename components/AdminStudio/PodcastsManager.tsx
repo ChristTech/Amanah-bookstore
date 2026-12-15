@@ -212,7 +212,7 @@ export default function PodcastsManager({
                 maxLength={160}
                 value={form.title}
                 onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-                placeholder="Behind Island Nights"
+                placeholder="e.g. Behind the Stories"
                 className="as-input"
               />
             </div>

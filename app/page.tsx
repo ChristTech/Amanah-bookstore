@@ -594,7 +594,7 @@ export default function HomePage() {
       return (
         <div className="as-spread-book-leaf">
           <div className="as-page-folio-head">
-            <span>Arcane du Beltah: Island Nights</span>
+            <span>Featured Releases</span>
             <span className="as-folio-rule" />
             <span>{spread.rectoFolio}</span>
           </div>

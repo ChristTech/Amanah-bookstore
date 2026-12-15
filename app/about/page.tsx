@@ -5,8 +5,34 @@ import Link from 'next/link';
 import { BRAND_ASSETS, aboutServices } from '@/data/catalogue';
 import BrandOrnament from '@/components/BrandOrnament/BrandOrnament';
 
+const READER_REVIEWS = [
+  {
+    quote:
+      'Amanah’s writing feels cinematic and intimate at once, with stories that keep unfolding long after the last page ends.',
+    author: 'Reader Note',
+    context: 'Fiction & Fantasy Reader',
+  },
+  {
+    quote:
+      'Every chapter balances warmth, humor, and honest faith in a way that feels deeply human and impossible to put down.',
+    author: 'Book Club Reader',
+    context: 'Amanah Saais Library',
+  },
+  {
+    quote:
+      'Her characters stay with you like old friends—brave, imperfect, and full of heart.',
+    author: 'Verified Reader',
+    context: 'Bookstore Reader',
+  },
+];
+
 export default function AboutPage() {
   const [reviewTurn, setReviewTurn] = useState(0);
+  const currentReview =
+    READER_REVIEWS[
+      ((reviewTurn % READER_REVIEWS.length) + READER_REVIEWS.length) %
+        READER_REVIEWS.length
+    ];
 
   return (
     <div className="as-page-wrapper">
@@ -91,8 +117,9 @@ export default function AboutPage() {
                 </p>
 
                 <p className="as-editorial-prose">
-                  Arcane du Beltah: Island Nights is her debut novel and the first
-                  installment in a series where mystery, destiny, and courage collide.
+                  From fantasy novels to forthcoming ebooks and poetry, her growing
+                  library brings together stories where mystery, faith, romance, and
+                  courage collide.
                 </p>
 
                 <div className="as-about-cta-row">
@@ -165,14 +192,11 @@ export default function AboutPage() {
                 key={reviewTurn}
                 className="as-review-quote-block as-page-turn-anim"
               >
-                <p className="as-review-quote-text">
-                  Amanah’s writing feels cinematic and intimate at once, with a
-                  world that keeps unfolding after the page ends.
-                </p>
+                <p className="as-review-quote-text">{currentReview.quote}</p>
                 <cite className="as-review-cite">
-                  <strong>Reader Note</strong>
+                  <strong>{currentReview.author}</strong>
                   <span className="as-sep" aria-hidden="true">·</span>
-                  <span>Arcane du Beltah</span>
+                  <span>{currentReview.context}</span>
                 </cite>
               </blockquote>
 

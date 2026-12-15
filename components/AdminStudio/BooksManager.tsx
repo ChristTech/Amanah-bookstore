@@ -251,7 +251,7 @@ export default function BooksManager({
                 maxLength={160}
                 value={form.title}
                 onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-                placeholder="e.g. Arcane du Beltah: Island Nights"
+                placeholder="e.g. Enter book title"
                 className="as-input"
               />
             </div>

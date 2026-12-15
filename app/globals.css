@@ -925,33 +925,35 @@ textarea {
 .as-header-socials {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
   border-right: 1px solid var(--color-border);
-  padding-right: 1rem;
-}
-
-.as-header-socials-label {
-  white-space: nowrap;
+  padding-right: 0.9rem;
 }
 
 .as-header-socials-list {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  font-weight: 600;
-  color: var(--color-text-secondary);
+  gap: 0.25rem;
 }
 
-.as-header-socials-list a:hover {
-  color: var(--color-accent-gold);
-}
-
-.as-substack-mini {
+.as-header-social-icon {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.as-header-social-icon:hover,
+.as-header-social-icon:focus-visible {
   color: var(--color-accent-gold);
+  background-color: rgba(197, 165, 90, 0.1);
+  transform: translateY(-1px);
 }
 
 /* ─── Theme Toggle Button ─── */
@@ -1094,16 +1096,35 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  font-size: 0.82rem;
-  color: var(--color-text-secondary);
 }
 
-.as-mobile-socials div {
+.as-mobile-socials-icons {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  font-weight: 600;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.as-mobile-social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-primary);
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.as-mobile-social-icon:hover,
+.as-mobile-social-icon:focus-visible {
+  border-color: var(--color-accent-gold);
   color: var(--color-accent-gold);
+  background-color: rgba(197, 165, 90, 0.08);
 }
 
 /* ─── Hero Open-Book Spread & Golden Dust Motes ─── */
@@ -3164,28 +3185,30 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
-.as-social-pill {
-  padding: 0.45rem 0.9rem;
+.as-social-icon-btn {
+  width: 42px;
+  height: 42px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transition:
     border-color var(--transition-fast),
     color var(--transition-fast),
+    background-color var(--transition-fast),
     transform var(--transition-fast);
 }
 
-.as-social-pill:hover {
+.as-social-icon-btn:hover,
+.as-social-icon-btn:focus-visible {
   border-color: var(--color-accent-gold);
   color: var(--color-accent-gold);
+  background-color: rgba(197, 165, 90, 0.08);
   transform: translateY(-2px);
 }
 
@@ -4333,9 +4356,9 @@ textarea {
     padding-bottom: 1.75rem;
   }
 
-  .as-social-pill {
-    min-height: 44px;
-    padding: 0.55rem 0.95rem;
+  .as-social-icon-btn {
+    width: 44px;
+    height: 44px;
   }
 
   .as-footer-bottom {
