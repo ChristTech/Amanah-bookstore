@@ -489,59 +489,66 @@ export default function HomePage() {
             <div className="as-verso-stage-container">
               {showWrittenNote ? (
                 <div className="as-welcome-note-sheet" aria-label={WELCOME_NOTE}>
-                  <p className="as-welcome-handwritten-note">
-                    {WELCOME_CHARS.map((char, index) => {
-                      const isWritten = index < typedLength;
-                      const isFreshInk =
-                        isWritten && index >= Math.max(0, typedLength - 4);
-                      const isPenPosition = index === typedLength;
+                  <div className="as-welcome-note-ruled-box">
+                    <div className="as-welcome-ruled-lines" aria-hidden="true">
+                      {Array.from({ length: 16 }).map((_, lineIdx) => (
+                        <span key={lineIdx} className="as-welcome-ruled-line" />
+                      ))}
+                    </div>
+                    <p className="as-welcome-handwritten-note">
+                      {WELCOME_CHARS.map((char, index) => {
+                        const isWritten = index < typedLength;
+                        const isFreshInk =
+                          isWritten && index >= Math.max(0, typedLength - 4);
+                        const isPenPosition = index === typedLength;
 
-                      return (
-                        <React.Fragment key={index}>
-                          {isPenPosition && (
+                        return (
+                          <React.Fragment key={index}>
+                            {isPenPosition && (
+                              <span
+                                className="as-pen-nib-anchor"
+                                aria-hidden="true"
+                              >
+                                <img
+                                  src={iconSrc}
+                                  alt=""
+                                  className="as-inline-logo-pen is-writing"
+                                  width={22}
+                                  height={44}
+                                  referrerPolicy="no-referrer"
+                                />
+                                <span className="as-pen-ink-glow" />
+                              </span>
+                            )}
                             <span
-                              className="as-pen-nib-anchor"
-                              aria-hidden="true"
+                              className={
+                                isFreshInk
+                                  ? 'as-char-fresh-ink'
+                                  : isWritten
+                                    ? 'as-char-dried-ink'
+                                    : 'as-char-unwritten'
+                              }
+                              aria-hidden={!isWritten}
                             >
-                              <img
-                                src={iconSrc}
-                                alt=""
-                                className="as-inline-logo-pen is-writing"
-                                width={22}
-                                height={44}
-                                referrerPolicy="no-referrer"
-                              />
-                              <span className="as-pen-ink-glow" />
+                              {char}
                             </span>
-                          )}
-                          <span
-                            className={
-                              isFreshInk
-                                ? 'as-char-fresh-ink'
-                                : isWritten
-                                  ? 'as-char-dried-ink'
-                                  : 'as-char-unwritten'
-                            }
-                            aria-hidden={!isWritten}
-                          >
-                            {char}
-                          </span>
-                        </React.Fragment>
-                      );
-                    })}
-                    {typedLength >= WELCOME_CHARS.length && (
-                      <span className="as-pen-nib-anchor" aria-hidden="true">
-                        <img
-                          src={iconSrc}
-                          alt=""
-                          className="as-inline-logo-pen is-resting"
-                          width={22}
-                          height={44}
-                          referrerPolicy="no-referrer"
-                        />
-                      </span>
-                    )}
-                  </p>
+                          </React.Fragment>
+                        );
+                      })}
+                      {typedLength >= WELCOME_CHARS.length && (
+                        <span className="as-pen-nib-anchor" aria-hidden="true">
+                          <img
+                            src={iconSrc}
+                            alt=""
+                            className="as-inline-logo-pen is-resting"
+                            width={22}
+                            height={44}
+                            referrerPolicy="no-referrer"
+                          />
+                        </span>
+                      )}
+                    </p>
+                  </div>
                 </div>
               ) : (
                 <div className="as-hero-identity as-verso-main-fade-in">
@@ -882,7 +889,15 @@ export default function HomePage() {
                         <span>Amanah Saais</span>
                       </div>
                       <div className="as-verso-stage-container">
-                        <div className="as-welcome-note-sheet" />
+                        <div className="as-welcome-note-sheet">
+                          <div className="as-welcome-note-ruled-box as-welcome-note-ruled-preview">
+                            <div className="as-welcome-ruled-lines" aria-hidden="true">
+                              {Array.from({ length: 6 }).map((_, lineIdx) => (
+                                <span key={lineIdx} className="as-welcome-ruled-line" />
+                              ))}
+                            </div>
+                          </div>
+                        </div>
                       </div>
                       <div className="as-page-folio-foot">
                         <BrandOrnament variant="folio" />

@@ -28,6 +28,7 @@ const manrope = Manrope({
 function resolveSiteUrl(): URL {
   const raw =
     process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.APP_URL ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : '') ||
@@ -51,10 +52,26 @@ export const metadata: Metadata = {
     apple: '/optimized/favicon-64.png',
   },
   openGraph: {
+    type: 'website',
+    siteName: 'Amanah Saais',
     title: 'Amanah Saais | Official Bookstore',
     description:
-      'Explore novels, upcoming ebooks, essays, and audio notes from novelist, writer, and poet Amanah Saais.',
-    images: ['/optimized/book-one.webp'],
+      'Stories that stay. Explore novels, upcoming ebooks, essays, and audio notes from novelist, writer, and poet Amanah Saais.',
+    images: [
+      {
+        url: '/optimized/og-cover.png',
+        width: 1200,
+        height: 630,
+        alt: 'Amanah Saais — Stories that stay. Official Bookstore',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Amanah Saais | Official Bookstore',
+    description:
+      'Stories that stay. Explore novels, upcoming ebooks, essays, and audio notes from novelist, writer, and poet Amanah Saais.',
+    images: ['/optimized/og-cover.png'],
   },
 };
 

@@ -83,10 +83,6 @@ export default function Footer() {
           </div>
           <div className="as-footer-bottom-right">
             <p>Official Bookstore</p>
-            <span className="as-sep" aria-hidden="true">·</span>
-            <Link href="/admin" className="as-footer-studio-link">
-              Author Studio
-            </Link>
           </div>
         </div>
       </div>
