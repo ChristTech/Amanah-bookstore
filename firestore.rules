@@ -120,7 +120,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'id', 'label', 'title', 'summary', 'status', 'image',
-          'audioUrl', 'duration', 'published', 'sortOrder',
+          'audioUrl', 'duration', 'script', 'published', 'sortOrder',
           'createdAt', 'updatedAt'
         ])
         && data.id is string && data.id == episodeId && isValidId(data.id)
@@ -131,6 +131,7 @@ service cloud.firestore {
         && isRequiredSafeUrl(data.image, 500)
         && isSafeUrl(data.audioUrl, 1000)
         && data.duration is string && data.duration.size() <= 30
+        && (!('script' in data) || (data.script is string && data.script.size() <= 40000))
         && data.published is bool
         && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999
         && data.createdAt is timestamp
@@ -283,7 +284,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'label', 'title', 'summary', 'status', 'image',
-          'audioUrl', 'duration', 'published', 'sortOrder', 'updatedAt'
+          'audioUrl', 'duration', 'script', 'published', 'sortOrder', 'updatedAt'
         ])
         && isAdmin();
       allow delete: if isVerifiedUser() && isValidId(episodeId) && isAdmin();

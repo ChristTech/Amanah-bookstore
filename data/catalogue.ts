@@ -33,6 +33,7 @@ export interface PodcastEpisode {
   image: string;
   audioUrl?: string;
   duration?: string;
+  script?: string;
   published?: boolean;
   sortOrder?: number;
 }
@@ -353,6 +354,8 @@ export const podcastEpisodes: PodcastEpisode[] = [
       'A quiet introduction to the worlds, characters, and emotional threads woven across Amanah Saais’s books.',
     status: 'Coming soon',
     image: '/optimized/island-nights-part-one-wide.webp',
+    script:
+      '[00:00] Welcome to the Amanah Saais audio corner—a quiet place for the ideas, questions, and heartbeats behind every book.\n[00:18] People often ask where a story truly begins. Rarely does it start with a neat outline. Most times it begins with a single unspoken feeling—a character standing at a crossroads wondering if hope is still allowed.\n[00:42] When I sit down to build a world, I want it to feel close enough to touch: laughter around a table, courage that arrives softly, friendships that refuse to fold, and faith that holds steady inside the mystery.\n[01:08] As new episodes and audiobooks arrive here, you will be able to listen along while following every word right on this page. Thank you for reading, listening, and walking through these stories with me.',
   },
   {
     id: 'ep-02',

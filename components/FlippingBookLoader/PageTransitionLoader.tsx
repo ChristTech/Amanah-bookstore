@@ -28,13 +28,6 @@ export default function PageTransitionLoader() {
     });
     controllerRef.current = controller;
 
-    // Only track initial load if the document is still actively loading
-    const handleWindowLoad = () => controller.complete();
-    if (document.readyState !== 'complete') {
-      controller.start();
-      window.addEventListener('load', handleWindowLoad, { once: true });
-    }
-
     const handleClick = (event: MouseEvent) => {
       if (event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
@@ -67,7 +60,6 @@ export default function PageTransitionLoader() {
     window.addEventListener('popstate', handlePopState);
 
     return () => {
-      window.removeEventListener('load', handleWindowLoad);
       document.removeEventListener('click', handleClick, true);
       window.removeEventListener('popstate', handlePopState);
       controller.dispose();

@@ -89,14 +89,33 @@ export function normalizePromoCode(input: string): string {
 export function isDirectAudioUrl(url: string): boolean {
   const safe = sanitizeMediaUrl(url);
   if (!safe) return false;
-  const cleanPath = safe.split('?')[0].toLowerCase();
+  let cleanPath = safe.split('?')[0].toLowerCase();
+  try {
+    cleanPath = decodeURIComponent(cleanPath);
+  } catch {
+    // Keep raw lowercased path when malformed percent-encoding appears
+  }
   return (
     cleanPath.endsWith('.mp3') ||
     cleanPath.endsWith('.m4a') ||
     cleanPath.endsWith('.wav') ||
     cleanPath.endsWith('.ogg') ||
-    cleanPath.endsWith('.aac')
+    cleanPath.endsWith('.aac') ||
+    cleanPath.endsWith('.webm')
   );
+}
+
+export function formatAudioTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const total = Math.floor(seconds);
+  const hours = Math.floor(total / 3600);
+  const mins = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  const paddedSecs = String(secs).padStart(2, '0');
+  if (hours > 0) {
+    return `${hours}:${String(mins).padStart(2, '0')}:${paddedSecs}`;
+  }
+  return `${mins}:${paddedSecs}`;
 }
 
 export function normalizeAdminEmail(raw: string): string {

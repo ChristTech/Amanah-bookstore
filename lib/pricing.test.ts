@@ -5,6 +5,7 @@ import {
   computeEffectivePricing,
   formatNgn,
   formatUsd,
+  formatAudioTime,
   isDirectAudioUrl,
   isValidAdminEmail,
   normalizeAdminEmail,
@@ -123,7 +124,18 @@ void test('slugifyId, normalizePromoCode, and isDirectAudioUrl behave determinis
   assert.equal(slugifyId('Book Three: Midnight Tides!'), 'book-three-midnight-tides');
   assert.equal(normalizePromoCode(' island-20! '), 'ISLAND-20');
   assert.equal(isDirectAudioUrl('https://cdn.example.com/ep1.mp3?token=123'), true);
+  assert.equal(
+    isDirectAudioUrl(
+      'https://firebasestorage.googleapis.com/v0/b/amanah-saais.firebasestorage.app/o/podcasts%2Fep1.mp3?alt=media'
+    ),
+    true
+  );
   assert.equal(isDirectAudioUrl('https://open.spotify.com/episode/abc'), false);
+  assert.equal(formatAudioTime(0), '0:00');
+  assert.equal(formatAudioTime(65), '1:05');
+  assert.equal(formatAudioTime(3661), '1:01:01');
+  assert.equal(formatAudioTime(-5), '0:00');
+  assert.equal(formatAudioTime(Number.NaN), '0:00');
 });
 
 void test('normalizeAdminEmail and isValidAdminEmail enforce normalized valid email keys', () => {

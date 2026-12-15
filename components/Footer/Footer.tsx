@@ -69,12 +69,6 @@ export default function Footer() {
             />
           </Link>
 
-          <div className="as-footer-cta-wrap">
-            <Link href="/books" className="as-btn as-btn-outline">
-              Explore Books
-            </Link>
-          </div>
-
           <nav className="as-footer-socials" aria-label="Social links">
             <SocialIconLinks variant="footer" />
           </nav>

@@ -92,6 +92,7 @@ function mapDocToPodcast(id: string, data: Record<string, unknown>): PodcastEpis
       '/island-nights-movie-part-one-wide-fast.webp',
     audioUrl: sanitizeMediaUrl(typeof data.audioUrl === 'string' ? data.audioUrl : ''),
     duration: typeof data.duration === 'string' ? data.duration : '',
+    script: typeof data.script === 'string' ? data.script : '',
     published: data.published !== false,
     sortOrder: typeof data.sortOrder === 'number' ? data.sortOrder : 0,
   };
@@ -450,6 +451,7 @@ export interface PodcastWriteInput {
   image: string;
   audioUrl: string;
   duration: string;
+  script?: string;
   published: boolean;
   sortOrder: number;
 }
@@ -475,6 +477,7 @@ export async function savePodcastEpisode(
     image: safeImage.slice(0, 500),
     audioUrl: sanitizeMediaUrl(input.audioUrl).slice(0, 1000),
     duration: input.duration.trim().slice(0, 30),
+    script: (input.script || '').trim().slice(0, 40000),
     published: Boolean(input.published),
     sortOrder: Math.round(clampNumber(input.sortOrder, 0, 9999, 0)),
   };
@@ -703,6 +706,7 @@ export async function seedDefaultCatalogueToFirestore(): Promise<{
       image: ep.image.slice(0, 500),
       audioUrl: '',
       duration: '',
+      script: (ep.script || '').slice(0, 40000),
       published: true,
       sortOrder: index,
       createdAt: serverTimestamp(),

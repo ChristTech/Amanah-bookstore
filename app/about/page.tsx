@@ -121,13 +121,6 @@ export default function AboutPage() {
                   library brings together stories where mystery, faith, romance, and
                   courage collide.
                 </p>
-
-                <div className="as-about-cta-row">
-                  <Link href="/books" className="as-btn as-btn-gold">
-                    <span aria-hidden="true">↻</span>
-                    <span>More Books</span>
-                  </Link>
-                </div>
               </div>
             </div>
           </div>
